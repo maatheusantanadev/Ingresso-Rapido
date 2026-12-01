@@ -1,0 +1,82 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  orders       Order[]
+
+  @@map("users")
+}
+
+model Event {
+  id               String   @id @default(uuid())
+  title            String
+  description      String
+  venue            String
+  startsAt         DateTime @map("starts_at")
+  priceCents       Int      @map("price_cents")
+  ticketsAvailable Int      @map("tickets_available")
+  createdAt        DateTime @default(now()) @map("created_at")
+  orders           Order[]
+
+  @@map("events")
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+  REFUNDED
+}
+
+model Order {
+  id               String         @id @default(uuid())
+  userId           String         @map("user_id")
+  eventId          String         @map("event_id")
+  quantity         Int
+  amountCents      Int            @map("amount_cents")
+  status           OrderStatus    @default(PENDING)
+  gateway          String
+  gatewayTradeNo   String?        @unique @map("gateway_trade_no")
+  gatewayStatus    String?        @map("gateway_status")
+  pixCode          String?        @map("pix_code")
+  payUrl           String?        @map("pay_url")
+  ticketCode       String?        @unique @map("ticket_code")
+  buyerCpf         String         @map("buyer_cpf")
+  paidAt           DateTime?      @map("paid_at")
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+  user             User           @relation(fields: [userId], references: [id])
+  event            Event          @relation(fields: [eventId], references: [id])
+  paymentEvents    PaymentEvent[]
+
+  @@index([userId])
+  @@map("orders")
+}
+
+/// Log de cada notificação recebida do gateway (auditoria + idempotência).
+model PaymentEvent {
+  id          String   @id @default(uuid())
+  orderId     String?  @map("order_id")
+  gateway     String
+  tradeNo     String   @map("trade_no")
+  tradeStatus String   @map("trade_status")
+  payload     Json
+  receivedAt  DateTime @default(now()) @map("received_at")
+  order       Order?   @relation(fields: [orderId], references: [id])
+
+  @@unique([gateway, tradeNo, tradeStatus])
+  @@map("payment_events")
+}
