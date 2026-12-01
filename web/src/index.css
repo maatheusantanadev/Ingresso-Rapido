@@ -1,0 +1,35 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-ink: #1c1917;
+  --color-paper: #faf7f2;
+  --color-brand: #c2410c;
+  --color-brand-dark: #9a3412;
+}
+
+body {
+  @apply bg-paper text-ink antialiased;
+}
+
+/* Recorte de "canhoto" nos cartões de ingresso */
+.ticket {
+  position: relative;
+}
+.ticket::before,
+.ticket::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--color-paper);
+  transform: translateY(-50%);
+}
+.ticket::before {
+  left: -9px;
+}
+.ticket::after {
+  right: -9px;
+}
