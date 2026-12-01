@@ -209,14 +209,27 @@ web/src/
 
 ## Uso de inteligência artificial
 
-<!-- PREENCHER com suas palavras. Sugestão de tópicos: -->
+**Ferramentas utilizadas:** Claude (Anthropic), no chat do claude.ai.
 
-**Ferramentas utilizadas:** <!-- PREENCHER -->
+**Etapas em que foram usadas:**
+- Planejamento: usei a IA para comparar os dois gateways e discutir a stack. A decisão por Pagsmile, NestJS, Prisma e PostgreSQL foi minha, com base na documentação pública da Pagsmile e no que eu já conhecia de Node e Postgres.
+- Implementação: usei a IA como pair programming para acelerar a escrita da estrutura dos módulos, dos DTOs, da integração com a Pagsmile e das telas do front.
+- Testes: a IA ajudou a escrever os testes unitários a partir dos cenários que eu defini.
+- Documentação: a IA ajudou a montar este README, que revisei e ajustei.
 
-**Etapas em que foram usadas:** <!-- PREENCHER: ex. planejamento da arquitetura, leitura da documentação da Pagsmile, geração da estrutura inicial, testes, README -->
+**Funcionalidades ou trechos desenvolvidos com auxílio:**
+- Estrutura inicial da API (módulos auth, events, orders, payments e webhooks) e do front (páginas, cliente HTTP e componentes).
+- Classe `PagsmileGateway`: montagem das requisições `/trade/pay` e `/trade/query` e verificação da assinatura HMAC do webhook.
+- Regras do `OrdersService`: reserva de ingressos em transação, devolução ao estoque e mudança de status idempotente.
+- Testes em `*.spec.ts`, Dockerfiles e `docker-compose.yml`.
 
-**Funcionalidades ou trechos desenvolvidos com auxílio:** <!-- PREENCHER -->
+**Finalidade:** ganhar velocidade dentro do prazo de 3 dias úteis. A IA cuidou da parte repetitiva (boilerplate, tipagens, estilização), e eu concentrei meu tempo nas decisões de arquitetura, nas regras de negócio e em validar a integração de ponta a ponta.
 
-**Finalidade:** <!-- PREENCHER -->
+**Como o código foi revisado, validado e testado:**
+- Li cada arquivo antes de incluir no projeto e ajustei o que não fazia sentido para a regra de negócio.
+- Conferi os campos enviados e recebidos com a documentação oficial da Pagsmile (criação de Pix, consulta, notificação e status).
+- Rodei os testes automatizados (`npm test`) e o build da API e do front.
+- Testei manualmente o fluxo completo no sandbox: cadastro, login, compra, geração do QR Code, mudança de status e histórico.
+- Testei os casos de erro: CPF inválido, quantidade acima do limite, campo de preço enviado pelo cliente, acesso ao pedido de outro usuário, gateway fora do ar e webhook repetido ou com assinatura inválida.
 
-**Como o código foi revisado, validado e testado:** <!-- PREENCHER: ex. leitura de cada arquivo, testes manuais do fluxo no sandbox, testes automatizados, conferência dos campos com a documentação da Pagsmile -->
+
